@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="th" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ดุลสมการเคมี</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&amp;family=Prompt:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Kanit', sans-serif; }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+    }
+    
+    @keyframes bubble {
+      0% { transform: translateY(100%) scale(0); opacity: 0; }
+      50% { opacity: 0.6; }
+      100% { transform: translateY(-100%) scale(1); opacity: 0; }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(34, 211, 238, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(34, 211, 238, 0.6); }
+    }
+    
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    @keyframes bounce-in {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    
+    .float-animation { animation: float 3s ease-in-out infinite; }
+    .float-animation-delay { animation: float 4s ease-in-out infinite 1s; }
+    .bubble-animation { animation: bubble 4s ease-in-out infinite; }
+    .pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+    .spin-slow { animation: spin-slow 20s linear infinite; }
+    .bounce-in { animation: bounce-in 0.5s ease-out forwards; }
+    .shake { animation: shake 0.5s ease-in-out; }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #134e4a 100%);
+    }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .neon-border {
+      border: 2px solid transparent;
+      background: linear-gradient(#1e293b, #1e293b) padding-box,
+                  linear-gradient(90deg, #22d3ee, #10b981, #22d3ee) border-box;
+    }
+    
+    .subscript { font-size: 0.7em; vertical-align: sub; }
+    
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+    
+    .badge-icon {
+      font-size: 2.5rem;
+      display: inline-block;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full gradient-bg text-white overflow-x-hidden">
+  <div id="app" class="min-h-full w-full relative overflow-auto">
+   <!-- Floating Background Elements -->
+   <div class="fixed inset-0 pointer-events-none overflow-hidden">
+    <div class="absolute top-20 left-10 opacity-20 float-animation">
+     <svg width="60" height="60" viewbox="0 0 60 60" fill="none">
+      <circle cx="30" cy="30" r="25" stroke="#22d3ee" stroke-width="2" /> <circle cx="30" cy="30" r="15" stroke="#10b981" stroke-width="2" /> <circle cx="30" cy="30" r="5" fill="#22d3ee" />
+     </svg>
+    </div>
+    <div class="absolute top-40 right-20 opacity-20 float-animation-delay">
+     <svg width="80" height="80" viewbox="0 0 80 80" fill="none">
+      <circle cx="20" cy="40" r="15" stroke="#10b981" stroke-width="2" /> <circle cx="50" cy="30" r="12" stroke="#22d3ee" stroke-width="2" /> <circle cx="55" cy="55" r="10" stroke="#10b981" stroke-width="2" /> <line x1="30" y1="35" x2="42" y2="32" stroke="#22d3ee" stroke-width="2" /> <line x1="52" y1="42" x2="54" y2="48" stroke="#10b981" stroke-width="2" />
+     </svg>
+    </div>
+    <div class="absolute bottom-40 left-20 opacity-15 spin-slow">
+     <svg width="100" height="100" viewbox="0 0 100 100" fill="none">
+      <ellipse cx="50" cy="50" rx="45" ry="20" stroke="#22d3ee" stroke-width="1" transform="rotate(0 50 50)" /> <ellipse cx="50" cy="50" rx="45" ry="20" stroke="#10b981" stroke-width="1" transform="rotate(60 50 50)" /> <ellipse cx="50" cy="50" rx="45" ry="20" stroke="#22d3ee" stroke-width="1" transform="rotate(120 50 50)" /> <circle cx="50" cy="50" r="8" fill="#10b981" />
+     </svg>
+    </div>
+    <div class="absolute top-60 left-1/3 opacity-20 bubble-animation" style="animation-delay: 0s;">
+     <div class="w-4 h-4 rounded-full bg-cyan-400"></div>
+    </div>
+    <div class="absolute top-80 left-1/2 opacity-20 bubble-animation" style="animation-delay: 1s;">
+     <div class="w-3 h-3 rounded-full bg-emerald-400"></div>
+    </div>
+    <div class="absolute top-96 left-2/3 opacity-20 bubble-animation" style="animation-delay: 2s;">
+     <div class="w-5 h-5 rounded-full bg-cyan-300"></div>
+    </div>
+    <div class="absolute bottom-20 right-40 opacity-20 bubble-animation" style="animation-delay: 0.5s;">
+     <div class="w-4 h-4 rounded-full bg-emerald-300"></div>
+    </div>
+    <div class="absolute bottom-40 right-60 opacity-20 bubble-animation" style="animation-delay: 1.5s;">
+     <div class="w-3 h-3 rounded-full bg-cyan-400"></div>
+    </div>
+   </div><!-- Navigation -->
+   <nav id="navbar" class="sticky top-0 z-50 glass-card px-4 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between flex-wrap gap-2">
+     <div class="flex items-center gap-2">
+      <svg width="32" height="32" viewbox="0 0 32 32" fill="none">
+       <path d="M10 6 L10 20 Q10 26 16 26 Q22 26 22 20 L22 6" stroke="#22d3ee" stroke-width="2" fill="none" /> <circle cx="12" cy="18" r="2" fill="#10b981" /> <circle cx="16" cy="15" r="2" fill="#22d3ee" /> <circle cx="20" cy="19" r="2" fill="#10b981" /> <ellipse cx="16" cy="24" rx="8" ry="3" stroke="#10b981" stroke-width="1" fill="none" />
+      </svg><span id="nav-title" class="text-lg font-bold bg-gradient-to-r from-cyan-400 to-emerald-400 bg-clip-text text-transparent">ดุลสมการเคมี</span>
+     </div>
+     <div class="flex gap-1 sm:gap-2 flex-wrap">
+      <button onclick="showPage('home')" class="nav-btn px-2 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm hover:bg-white/10 transition-all">�� หน้าแรก</button> <button onclick="showPage('tutorial')" class="nav-btn px-2 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm hover:bg-white/10 transition-all">📖 วิธีเล่น</button> <button onclick="showPage('leaderboard')" class="nav-btn px-2 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm hover:bg-white/10 transition-all">🏆 ���ันดับ</button>
+     </div>
+    </div>
+   </nav><!-- Home Page -->
+   <div id="home-page" class="page px-4 py-8">
+    <div class="max-w-4xl mx-auto text-center">
+     <div class="mb-8 bounce-in">
+      <svg width="120" height="120" viewbox="0 0 120 120" fill="none" class="mx-auto mb-4">
+       <circle cx="60" cy="60" r="55" stroke="url(#grad1)" stroke-width="3" fill="none" /> <path d="M35 25 L35 70 Q35 85 60 85 Q85 85 85 70 L85 25" stroke="#22d3ee" stroke-width="3" fill="none" /> <circle cx="45" cy="55" r="6" fill="#10b981">
+        <animate attributename="cy" values="55;50;55" dur="2s" repeatcount="indefinite" />
+       </circle> <circle cx="60" cy="45" r="5" fill="#22d3ee">
+        <animate attributename="cy" values="45;40;45" dur="1.5s" repeatcount="indefinite" />
+       </circle> <circle cx="75" cy="60" r="7" fill="#10b981">
+        <animate attributename="cy" values="60;55;60" dur="2.5s" repeatcount="indefinite" />
+       </circle> <ellipse cx="60" cy="80" rx="20" ry="6" fill="rgba(34, 211, 238, 0.3)" /> <defs>
+        <lineargradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+         <stop offset="0%" stop-color="#22d3ee" />
+         <stop offset="100%" stop-color="#10b981" />
+        </lineargradient>
+       </defs>
+      </svg>
+     </div>
+     <h1 id="main-title" class="text-3xl sm:text-5xl font-bold mb-4 bg-gradient-to-r from-cyan-400 via-emerald-400 to-cyan-400 bg-clip-text text-transparent">🧪 เกมดุลสมการเคมี</h1>
+     <p id="welcome-text" class="text-base sm:text-xl text-gray-300 mb-8 max-w-2xl mx-auto">ฝึกฝนทักษะการดุลสมการเคมีผ่านเกมสนุก ๆ พร้อมระบบคะแนนและอันดับ!</p>
+     <div class="grid md:grid-cols-2 gap-6 mb-8 max-w-2xl mx-auto">
+      <div class="glass-card rounded-2xl p-6">
+       <h3 class="text-lg font-semibold mb-4 text-cyan-400">��️ ระดับความยาก</h3>
+       <div class="grid grid-cols-3 gap-2">
+        <button onclick="setDifficulty('easy')" id="diff-easy" class="difficulty-btn px-2 py-2 rounded-xl bg-emerald-500/30 border-2 border-emerald-500 text-emerald-400 font-medium text-xs transition-all hover:scale-105"> ง่าย </button> <button onclick="setDifficulty('medium')" id="diff-medium" class="difficulty-btn px-2 py-2 rounded-xl bg-white/5 border-2 border-white/20 text-gray-300 font-medium text-xs transition-all hover:scale-105"> ปานกลาง </button> <button onclick="setDifficulty('hard')" id="diff-hard" class="difficulty-btn px-2 py-2 rounded-xl bg-white/5 border-2 border-white/20 text-gray-300 font-medium text-xs transition-all hover:scale-105"> ยาก </button>
+       </div>
+       <p id="difficulty-desc" class="text-xs text-gray-400 mt-3">🌱 สมก��รพื้นฐาน</p>
+      </div>
+      <div class="glass-card rounded-2xl p-6">
+       <h3 class="text-lg font-semibold mb-4 text-emerald-400">📚 หมวดหมู่เรื่อง</h3><select id="category-select" class="w-full px-3 py-2 bg-slate-800 border border-emerald-500/50 rounded-xl text-emerald-400 font-medium text-xs focus:outline-none focus:border-emerald-400 transition-all"> <option value="all">🔀 ทั้งหมด (สลับผ่านเข้า)</option> <option value="synthesis">🔥 การรวมตัว (Synthesis)</option> <option value="decomposition">💥 การสลายตัว (Decomposition)</option> <option value="replacement">⚡ แทนที่ (Replacement)</option> <option value="combustion">��� การเ��าไหม��� (Combustion)</op
