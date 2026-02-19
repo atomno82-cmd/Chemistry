@@ -2,128 +2,162 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <title>🎮 เกมดุลสมการเคมี</title>
+  <title>🧪 เรียนรู้การดุลสมการเคมี</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <style>
     :root {
-      --primary: #1abc9c;
+      --primary: #3498db;
       --secondary: #2ecc71;
-      --bg: #f4f6f8;
+      --accent: #f39c12;
+      --bg: #f0f3f5;
       --card: #ffffff;
     }
 
-    body {
-      font-family: "Segoe UI", sans-serif;
-      background: var(--bg);
-      margin: 0;
-      padding: 20px;
-      text-align: center;
+    body { font-family: 'Sarabun', sans-serif; background: var(--bg); margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+
+    .game-container { background: var(--card); padding: 30px; border-radius: 20px; max-width: 650px; width: 95%; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; position: relative; }
+
+    /* ส่วนการสอน */
+    .tutorial-box {
+      background: #fff9e6;
+      border-left: 5px solid var(--accent);
+      padding: 15px;
+      margin-bottom: 20px;
+      text-align: left;
+      font-size: 14px;
+      border-radius: 0 10px 10px 0;
     }
 
-    h1 {
-      color: var(--primary);
-    }
+    .equation-box { font-size: 24px; margin: 20px 0; padding: 25px; background: #f8f9fa; border-radius: 15px; border: 2px dashed #ddd; }
 
-    .card {
-      background: var(--card);
-      padding: 20px;
-      border-radius: 12px;
-      max-width: 500px;
-      margin: auto;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    }
+    input { width: 50px; padding: 8px; font-size: 20px; text-align: center; border: 2px solid #ddd; border-radius: 8px; }
+    input:focus { border-color: var(--primary); outline: none; }
 
-    input {
-      width: 60px;
-      padding: 8px;
-      font-size: 18px;
-      text-align: center;
-      margin: 5px;
-    }
+    .btn-group { display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
 
-    button {
-      padding: 10px 18px;
-      font-size: 16px;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      background: var(--primary);
-      color: #fff;
-      margin-top: 10px;
-    }
+    button { padding: 12px 20px; font-size: 16px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+    #check-btn { background: var(--primary); color: white; }
+    #next-btn { background: var(--secondary); color: white; display: none; }
+    #hint-btn { background: #95a5a6; color: white; }
 
-    button:hover {
-      opacity: 0.9;
-    }
+    .tip-text { font-size: 0.9em; color: #666; margin-top: 10px; font-style: italic; }
 
-    #next-btn {
-      display: none;
-      background: var(--secondary);
-    }
-
-    #message {
-      margin-top: 15px;
-      font-size: 18px;
-      font-weight: bold;
-    }
-
-    .score {
-      margin-top: 10px;
-      font-size: 16px;
-    }
+    /* Modal วิธีเล่น */
+    .modal { display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
+    .modal-content { background: white; margin: 10% auto; padding: 25px; border-radius: 15px; width: 80%; max-width: 500px; text-align: left; }
+    
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
   </style>
 </head>
-
 <body>
 
-  <h1>🧪 เกมดุลสมการเคมี</h1>
+  <div class="game-container">
+    <h1>🧪 Lab ดุลสมการเคมี</h1>
+    
+    <div class="tutorial-box">
+      <strong>💡 วิธีการเล่น:</strong> เติมตัวเลขสัมประสิทธิ์ข้างหน้าสารต่างๆ เพื่อให้จำนวนอะตอมของธาตุแต่ละชนิดในฝั่ง <b>ซ้าย (สารตั้งต้น)</b> เท่ากับฝั่ง <b>ขวา (ผลิตภัณฑ์)</b>
+      <br><i>*ถ้าเป็นเลข 1 ไม่ต้องเติมก็ได้ (แต่ในเกมนี้ให้ใส่เลข 1 เพื่อความชัวร์ครับ)</i>
+    </div>
 
-  <div class="card">
-    <p>
-      <input id="a" type="number"> H₂ +
-      <input id="b" type="number"> O₂ →
-      <input id="c" type="number"> H₂O
-    </p>
+    <div id="level-display" style="font-weight: bold; color: var(--primary);">กำลังโหลด...</div>
 
-    <button id="check-btn" onclick="check()">ตรวจคำตอบ</button>
-    <button id="next-btn" onclick="next()">ข้อถัดไป</button>
+    <div class="equation-box" id="equation-display"></div>
 
-    <div id="message"></div>
-    <div class="score">คะแนน: <span id="score">0</span></div>
+    <div class="btn-group">
+      <button id="check-btn" onclick="checkAnswer()">ตรวจคำตอบ</button>
+      <button id="hint-btn" onclick="showHint()">ขอคำใบ้ 💡</button>
+      <button id="next-btn" onclick="loadNewQuestion()">ข้อถัดไป ➔</button>
+    </div>
+
+    <div id="message" style="margin-top: 20px; font-weight: bold;"></div>
+
+    <div style="margin-top: 20px; font-size: 14px; color: #888;">
+      คะแนนสะสม: <span id="score">0</span> | ทำถูกติดต่อกัน: <span id="streak">0</span>
+    </div>
+  </div>
+
+  <div id="hintModal" class="modal">
+    <div class="modal-content">
+      <h3>🔍 วิธีคิดข้อนี้:</h3>
+      <div id="hint-content"></div>
+      <button onclick="closeModal()" style="background: #e74c3c; color: white; margin-top: 15px;">ปิด</button>
+    </div>
   </div>
 
   <script>
+    const questions = [
+      { text: "H2 + O2 → H2O", ans: [2, 1, 2], hint: "เริ่มจากดุล O ก่อน เพราะฝั่งซ้ายมี 2 แต่ขวามี 1 เติม 2 หน้า H2O แล้วค่อยย้อนไปดุล H" },
+      { text: "N2 + H2 → NH3", ans: [1, 3, 2], hint: "ฝั่งซ้าย N มี 2 อะตอม เติม 2 หน้า NH3 จากนั้น H จะกลายเป็น 6 (2x3) จึงต้องเติม 3 หน้า H2" },
+      { text: "Mg + HCl → MgCl2 + H2", ans: [1, 2, 1, 1], hint: "สังเกต Cl และ H ฝั่งขวามีอย่างละ 2 อะตอม ดังนั้นเติม 2 หน้า HCl ก็จบเลย!" },
+      { text: "Al + O2 → Al2O3", ans: [4, 3, 2], hint: "ทำ O ให้เป็น 6 ทั้งสองข้าง (หา ค.ร.น. ของ 2 และ 3) เติม 3 หน้า O2 และ 2 หน้า Al2O3" }
+    ];
+
+    let currentQ = {};
     let score = 0;
+    let streak = 0;
 
-    function check() {
-      const a = document.getElementById("a").value;
-      const b = document.getElementById("b").value;
-      const c = document.getElementById("c").value;
-      const msg = document.getElementById("message");
+    function loadNewQuestion() {
+      currentQ = questions[Math.floor(Math.random() * questions.length)];
+      const display = document.getElementById("equation-display");
+      const parts = currentQ.text.split(/(\+|→)/);
+      
+      let html = "";
+      let inputIndex = 0;
+      parts.forEach(part => {
+        if (part === "+" || part === "→") html += ` ${part} `;
+        else {
+          html += `<input type="number" id="input-${inputIndex}" min="1"> ${formatFormula(part)}`;
+          inputIndex++;
+        }
+      });
 
-      if (a == 2 && b == 1 && c == 2) {
-        msg.innerText = "✨ ถูกต้อง! ดุลสมการสำเร็จ";
-        msg.style.color = "#2ecc71";
-        score += 10;
-        document.getElementById("score").innerText = score;
-        document.getElementById("check-btn").style.display = "none";
-        document.getElementById("next-btn").style.display = "inline-block";
-      } else {
-        msg.innerText = "❌ ยังไม่ถูก ลองใหม่อีกครั้ง";
-        msg.style.color = "red";
-      }
-    }
-
-    function next() {
-      document.getElementById("a").value = "";
-      document.getElementById("b").value = "";
-      document.getElementById("c").value = "";
+      display.innerHTML = html;
       document.getElementById("message").innerText = "";
       document.getElementById("check-btn").style.display = "inline-block";
       document.getElementById("next-btn").style.display = "none";
+      document.getElementById("level-display").innerText = "โจทย์: " + formatFormula(currentQ.text);
     }
-  </script>
 
+    function formatFormula(formula) {
+      return formula.replace(/(\d+)/g, '<sub>$1</sub>');
+    }
+
+    function checkAnswer() {
+      let correct = true;
+      for (let i = 0; i < currentQ.ans.length; i++) {
+        if (parseInt(document.getElementById(`input-${i}`).value) !== currentQ.ans[i]) correct = false;
+      }
+
+      const msg = document.getElementById("message");
+      if (correct) {
+        msg.innerText = "🎉 ยอดเยี่ยม! คุณเข้าใจการดุลข้อนี้แล้ว";
+        msg.style.color = "var(--secondary)";
+        score += 10; streak += 1;
+        document.getElementById("score").innerText = score;
+        document.getElementById("streak").innerText = streak;
+        document.getElementById("check-btn").style.display = "none";
+        document.getElementById("next-btn").style.display = "inline-block";
+      } else {
+        msg.innerText = "❌ ยังไม่เป๊ะ... ลองนับจำนวนอะตอมดูใหม่อีกทีนะ";
+        msg.style.color = "#e74c3c";
+      }
+    }
+
+    function showHint() {
+      document.getElementById("hint-content").innerText = currentQ.hint;
+      document.getElementById("hintModal").style.display = "block";
+    }
+
+    function closeModal() {
+      document.getElementById("hintModal").style.display = "none";
+    }
+
+    window.onclick = function(event) {
+      if (event.target == document.getElementById("hintModal")) closeModal();
+    }
+
+    loadNewQuestion();
+  </script>
 </body>
 </html>
